@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0e0e16">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="earRocks">
 <title>earRocks — treine seu ouvido</title>
 <style>
   :root{
@@ -505,6 +510,50 @@ $("logo").addEventListener("click", showHome);
 
 renderInstruments();
 showHome();
+</script>
+<script>
+"use strict";
+/* PWA: registra o service worker e oferece a instalação quando o
+   navegador sinaliza que o app pode ser instalado. */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPrompt = event;
+  let btn = document.getElementById("installBtn");
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.id = "installBtn";
+    btn.type = "button";
+    btn.textContent = "📲 Instalar app";
+    btn.style.cssText = [
+      "position:fixed", "left:50%", "transform:translateX(-50%)",
+      "bottom:calc(18px + env(safe-area-inset-bottom))", "z-index:50",
+      "background:linear-gradient(135deg,#ff7847,#ffb347)", "color:#1a1005",
+      "border:none", "border-radius:99px", "padding:12px 22px",
+      "font:inherit", "font-weight:800", "font-size:.98rem", "cursor:pointer",
+      "box-shadow:0 10px 30px rgba(255,120,71,.4)"
+    ].join(";");
+    btn.onclick = async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      btn.remove();
+    };
+    document.body.appendChild(btn);
+  }
+  btn.style.display = "";
+});
+window.addEventListener("appinstalled", () => {
+  installPrompt = null;
+  const btn = document.getElementById("installBtn");
+  if (btn) btn.remove();
+});
 </script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 Treine seu ouvido, nota por nota.
 
-App web de treino auditivo (ear training) pensado para celular: ouça a nota ou o intervalo e responda tocando no nome certo. Cada nota mostra a cifra em destaque (C, D, E, F, G, A, B) com o nome abaixo. Dá para trocar o instrumento: piano, violão, guitarra, órgão, flauta e sino, todos sintetizados com a Web Audio API. Progresso salvo no aparelho, níveis que desbloqueiam conforme você acerta.
+App web de treino auditivo (ear training) pensado para celular: ouça a nota ou o intervalo e responda tocando no nome certo. Cada nota mostra a cifra em destaque (C, D, E, F, G, A, B) com o nome abaixo. Dá para trocar o instrumento: piano, violão e flauta, todos sintetizados com a Web Audio API. Progresso salvo no aparelho, níveis que desbloqueiam conforme você acerta. É um PWA instalável: no celular, abra o link e toque em "Instalar app" para usar como aplicativo, inclusive offline.
 
 ## Níveis
 
