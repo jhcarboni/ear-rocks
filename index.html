@@ -130,7 +130,7 @@
 </style>
 </head>
 <body>
-<header id="logo" title="Voltar ao início">
+<header id="logo" title="Voltar ao início" role="button" onclick="showHome()">
   <h1>earRocks 🎸</h1>
   <p class="tagline">Treine seu ouvido, nota por nota.</p>
 </header>
@@ -501,7 +501,7 @@ function updateScore(){
 
 $("playBtn").onclick = () => round && round.play();
 $("backBtn").onclick = showHome;
-$("logo").onclick = showHome;
+$("logo").addEventListener("click", showHome);
 
 renderInstruments();
 showHome();
