@@ -2,7 +2,7 @@
 
 Treine seu ouvido, nota por nota.
 
-App web de treino auditivo (ear training) pensado para celular: ouça a nota ou o intervalo e responda tocando no nome certo. Progresso salvo no aparelho, níveis que desbloqueiam conforme você acerta.
+App web de treino auditivo (ear training) pensado para celular: ouça a nota ou o intervalo e responda tocando no nome certo. Cada nota mostra também a cifra (C, D, E, F, G, A, B). Progresso salvo no aparelho, níveis que desbloqueiam conforme você acerta.
 
 ## Níveis
 
