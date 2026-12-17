@@ -6,7 +6,7 @@
    - Ícones e manifest: cache-first.
    Ao publicar uma versão nova do app, suba a versão do cache. */
 
-const CACHE = "earrocks-v1";
+const CACHE = "earrocks-v2";
 const PRECACHE = [
   "./",
   "index.html",

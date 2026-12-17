@@ -131,6 +131,37 @@
     background:linear-gradient(135deg,rgba(123,92,255,.5),rgba(62,198,255,.5));
     border-color:#7b9cff; transform:scale(1.05);
   }
+  .level.harmony .num{background:linear-gradient(135deg,#ff5470,#ffb347); color:#2a0a12; box-shadow:0 6px 18px rgba(255,84,112,.35)}
+  .keybar{display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-bottom:10px}
+  .keybtn{
+    background:var(--card); color:var(--muted); border:1px solid var(--line);
+    border-radius:12px; padding:11px 2px; font:inherit; font-weight:800; cursor:pointer;
+  }
+  .keybtn.on{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#1a1005; border-color:transparent}
+  .modebar{display:flex; gap:8px; margin-bottom:16px}
+  .modebar .chip{flex:1; justify-content:center}
+  .chords{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:20px}
+  .chord-btn{padding:18px 4px; font-size:1.18rem}
+  .chord-btn.tonic{border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent)}
+  .chord-btn.playing{
+    background:linear-gradient(135deg,rgba(255,120,71,.55),rgba(255,179,71,.55));
+    border-color:var(--accent2); transform:scale(1.06);
+  }
+  .secttl{color:var(--muted); font-size:.85rem; font-weight:700; letter-spacing:.6px; text-transform:uppercase; margin:0 2px 10px}
+  .prog-row{
+    display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    background:var(--card); color:var(--text); border:1px solid var(--line);
+    border-radius:16px; padding:14px 16px; margin-bottom:10px; cursor:pointer; font:inherit;
+    backdrop-filter:blur(8px);
+  }
+  .prog-row:active{background:var(--card2)}
+  .prog-row .play-ic{
+    flex:0 0 40px; height:40px; border-radius:50%; display:grid; place-items:center;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#1a1005; font-size:1rem;
+  }
+  .prog-row h3{margin:0 0 2px; font-size:1rem}
+  .prog-row p{margin:0; color:var(--muted); font-size:.88rem}
+  .answer.prog-opt{font-size:1.08rem; padding:18px 6px}
   footer{color:var(--muted); font-size:.82rem; margin-top:24px; text-align:center}
 </style>
 </head>
@@ -169,6 +200,34 @@
       <button id="octUp" aria-label="Oitava acima">+</button>
     </div>
     <div class="grid c3" id="freeGrid"></div>
+  </section>
+
+  <section id="harmony" class="hidden">
+    <div class="topbar">
+      <button class="back" id="harmonyBackBtn">← Níveis</button>
+      <h2>Campo Harmônico</h2>
+    </div>
+    <p class="secttl">Tom</p>
+    <div class="keybar" id="keyBar"></div>
+    <div class="modebar" id="modeBar"></div>
+    <p class="secttl" id="fieldTitle">Acordes do campo</p>
+    <div class="chords" id="chordGrid"></div>
+    <p class="secttl">Progressões famosas</p>
+    <div id="progList"></div>
+  </section>
+
+  <section id="hquiz" class="hidden">
+    <div class="topbar">
+      <button class="back" id="hquizBackBtn">← Níveis</button>
+      <h2>Quiz de progressões</h2>
+      <div class="score" id="hquizScore"></div>
+    </div>
+    <div class="stage">
+      <p class="prompt" id="hquizPrompt"></p>
+      <button class="play" id="hquizPlayBtn" aria-label="Ouvir a progressão">▶</button>
+      <p class="feedback" id="hquizFeedback"></p>
+    </div>
+    <div class="grid c2" id="hquizAnswers"></div>
   </section>
 </main>
 
@@ -340,7 +399,7 @@ const $ = id => document.getElementById(id);
 let current = null, round = null, attempts = 0, streak = 0, advancing = false;
 
 function show(id){
-  ["home","game","free"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+  ["home","game","free","harmony","hquiz"].forEach(s => $(s).classList.toggle("hidden", s !== id));
 }
 
 function showHome(){
@@ -356,6 +415,25 @@ function showHome(){
     <span class="prog">livre 🎧</span>`;
   free.onclick = showFree;
   home.appendChild(free);
+
+  const harm = document.createElement("button");
+  harm.className = "level harmony";
+  harm.innerHTML = `
+    <span class="num">🎼</span>
+    <span><h2>Campo Harmônico</h2><p>Acordes de cada tom e progressões famosas</p></span>
+    <span class="prog">explorar</span>`;
+  harm.onclick = showHarmony;
+  home.appendChild(harm);
+
+  const hq = stats("hquiz");
+  const quiz = document.createElement("button");
+  quiz.className = "level harmony";
+  quiz.innerHTML = `
+    <span class="num">🏆</span>
+    <span><h2>Quiz de progressões</h2><p>Ouça a sequência e descubra os graus</p></span>
+    <span class="prog">${hq.right} acertos<br>${hq.total ? Math.round(hq.right/hq.total*100)+"%" : "—"}</span>`;
+  quiz.onclick = startHQuiz;
+  home.appendChild(quiz);
 
   LEVELS.forEach(lv => {
     const locked = lv.id > progress.unlocked;
@@ -507,6 +585,214 @@ function updateScore(){
 $("playBtn").onclick = () => round && round.play();
 $("backBtn").onclick = showHome;
 $("logo").addEventListener("click", showHome);
+
+/* ---------- campo harmônico ---------- */
+const FIELDS = {
+  maior: {
+    label:"Maior",
+    steps:[0,2,4,5,7,9,11],
+    types:["maj","min","min","maj","maj","min","dim"],
+    degrees:["I","ii","iii","IV","V","vi","vii°"],
+    progressions:[
+      { name:"Pop",            degrees:[1,5,6,4] },
+      { name:"Anos 50",        degrees:[1,6,4,5] },
+      { name:"Rock / blues",   degrees:[1,4,5,1] },
+      { name:"Jazz / bossa",   degrees:[2,5,1,6] },
+      { name:"Melancólica",    degrees:[6,4,1,5] },
+      { name:"Subida suave",   degrees:[1,6,2,5] },
+    ]
+  },
+  menor: {
+    label:"Menor",
+    steps:[0,2,3,5,7,8,10],
+    types:["min","dim","maj","min","min","maj","maj"],
+    degrees:["i","ii°","III","iv","v","VI","VII"],
+    progressions:[
+      { name:"Pop menor",      degrees:[1,6,3,7] },
+      { name:"Descida",        degrees:[1,7,6,7] },
+      { name:"Clássica menor", degrees:[1,4,5,1] },
+      { name:"Emocional",      degrees:[1,6,4,5] },
+      { name:"Folk menor",     degrees:[1,7,3,7] },
+      { name:"Tensão e volta", degrees:[1,4,6,5] },
+    ]
+  }
+};
+const CHORD_SUFFIX = { maj:"", min:"m", dim:"°" };
+const CHORD_NOTES  = { maj:[0,4,7], min:[0,3,7], dim:[0,3,6] };
+
+let harmKey = 9;        // Lá, o exemplo do Jorginho
+let harmMode = "maior";
+let progTimer = null;
+
+function fieldChords(key, mode){
+  const f = FIELDS[mode];
+  return f.steps.map((step, i) => {
+    const pc = (key + step) % 12;
+    return {
+      degree: i + 1,
+      roman: f.degrees[i],
+      type: f.types[i],
+      pc,
+      cifra: LETTERS[pc] + CHORD_SUFFIX[f.types[i]],
+      nome: NAMES[pc],
+      root: 48 + pc   // região do violão: Dó3..Si3
+    };
+  });
+}
+function playChord(chord, when = 0){
+  CHORD_NOTES[chord.type].forEach((iv, i) => playNote(chord.root + iv, when + i * 0.055, 1.7));
+  playNote(chord.root + 12, when + 0.17, 1.7);
+}
+function playProgression(key, mode, degrees, onStep){
+  const chords = fieldChords(key, mode);
+  clearTimeout(progTimer);
+  degrees.forEach((d, i) => {
+    playChord(chords[d - 1], i * 0.95);
+    if(onStep) progTimer = setTimeout(() => onStep(d, i), i * 950);
+  });
+  if(onStep) progTimer = setTimeout(() => onStep(null, -1), degrees.length * 950 + 500);
+}
+
+function showHarmony(){
+  show("harmony");
+  renderHarmony();
+}
+function renderHarmony(){
+  const keyBar = $("keyBar");
+  keyBar.innerHTML = "";
+  LETTERS.forEach((letter, pc) => {
+    const b = document.createElement("button");
+    b.className = "keybtn" + (pc === harmKey ? " on" : "");
+    b.textContent = letter;
+    b.onclick = () => { harmKey = pc; renderHarmony(); };
+    keyBar.appendChild(b);
+  });
+
+  const modeBar = $("modeBar");
+  modeBar.innerHTML = "";
+  Object.keys(FIELDS).forEach(mode => {
+    const b = document.createElement("button");
+    b.className = "chip" + (mode === harmMode ? " on" : "");
+    b.textContent = FIELDS[mode].label;
+    b.onclick = () => { harmMode = mode; renderHarmony(); };
+    modeBar.appendChild(b);
+  });
+
+  const chords = fieldChords(harmKey, harmMode);
+  $("fieldTitle").textContent =
+    `Campo de ${NAMES[harmKey]} ${FIELDS[harmMode].label.toLowerCase()} — toque para ouvir`;
+  const grid = $("chordGrid");
+  grid.innerHTML = "";
+  chords.forEach(chord => {
+    const b = document.createElement("button");
+    b.className = "answer chord-btn" + (chord.degree === 1 ? " tonic" : "");
+    b.dataset.degree = chord.degree;
+    b.innerHTML = `${chord.cifra}<span class="sub">${chord.roman} · ${chord.nome}</span>`;
+    b.onclick = () => {
+      playChord(chord);
+      b.classList.add("playing");
+      setTimeout(() => b.classList.remove("playing"), 700);
+    };
+    grid.appendChild(b);
+  });
+
+  const list = $("progList");
+  list.innerHTML = "";
+  FIELDS[harmMode].progressions.forEach(prog => {
+    const cifras = prog.degrees.map(d => chords[d - 1].cifra).join(" – ");
+    const romans = prog.degrees.map(d => chords[d - 1].roman).join(" – ");
+    const row = document.createElement("button");
+    row.className = "prog-row";
+    row.innerHTML = `<span class="play-ic">▶</span>
+      <span><h3>${prog.name} · ${romans}</h3><p>${cifras}</p></span>`;
+    row.onclick = () => playProgression(harmKey, harmMode, prog.degrees, (degree) => {
+      grid.querySelectorAll(".chord-btn").forEach(b =>
+        b.classList.toggle("playing", Number(b.dataset.degree) === degree));
+    });
+    list.appendChild(row);
+  });
+}
+$("harmonyBackBtn").onclick = showHome;
+
+/* ---------- quiz de progressões ---------- */
+let hqRound = null, hqAttempts = 0, hqStreak = 0, hqAdvancing = false;
+
+function startHQuiz(){
+  hqStreak = 0;
+  show("hquiz");
+  newHQuizRound();
+}
+function newHQuizRound(){
+  hqAttempts = 0;
+  hqAdvancing = false;
+  $("hquizFeedback").textContent = "";
+  $("hquizFeedback").className = "feedback";
+
+  const mode = pick(Object.keys(FIELDS));
+  const key = Math.floor(Math.random() * 12);
+  const all = FIELDS[mode].progressions;
+  const correct = pick(all);
+  const options = [correct];
+  while(options.length < 4){
+    const cand = pick(all);
+    if(!options.includes(cand)) options.push(cand);
+  }
+  options.sort(() => Math.random() - 0.5);
+  hqRound = { mode, key, correct, options };
+
+  $("hquizPrompt").textContent =
+    `Tom de ${NAMES[key]} ${FIELDS[mode].label.toLowerCase()}. Qual progressão você ouviu?`;
+  const chords = fieldChords(key, mode);
+  const grid = $("hquizAnswers");
+  grid.innerHTML = "";
+  options.forEach(prog => {
+    const romans = prog.degrees.map(d => chords[d - 1].roman).join(" – ");
+    const cifras = prog.degrees.map(d => chords[d - 1].cifra).join(" – ");
+    const b = document.createElement("button");
+    b.className = "answer prog-opt";
+    b.innerHTML = `${romans}<span class="sub">${cifras}</span>`;
+    b.onclick = () => answerHQuiz(b, prog);
+    grid.appendChild(b);
+  });
+  updateHQuizScore();
+  playProgression(key, mode, correct.degrees);
+}
+function answerHQuiz(btn, prog){
+  if(hqAdvancing || btn.disabled) return;
+  const st = stats("hquiz");
+  st.total++;
+  hqAttempts++;
+  const fb = $("hquizFeedback");
+
+  if(prog === hqRound.correct){
+    hqAdvancing = true;
+    btn.classList.add("right");
+    document.querySelectorAll("#hquizAnswers .answer").forEach(b => b.disabled = true);
+    if(hqAttempts === 1){ st.right++; hqStreak++; } else { hqStreak = 0; }
+    save();
+    fb.textContent = hqAttempts === 1
+      ? pick(["Isso! 🎸","Ouvido de produtor!","Na mosca!"]) + (hqStreak >= 3 ? ` 🔥 ${hqStreak} seguidas` : "")
+      : `Isso! Era a progressão ${hqRound.correct.name}.`;
+    fb.className = "feedback ok";
+    updateHQuizScore();
+    setTimeout(newHQuizRound, 1300);
+  } else {
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    hqStreak = 0;
+    save();
+    fb.textContent = pick(["Não é essa… ouve de novo 🎧","Quase! Presta atenção no terceiro acorde"]);
+    fb.className = "feedback err";
+    updateHQuizScore();
+  }
+}
+function updateHQuizScore(){
+  const st = stats("hquiz");
+  $("hquizScore").innerHTML = `<b>${st.right}</b> acertos<br>${st.total} tentativas`;
+}
+$("hquizPlayBtn").onclick = () =>
+  hqRound && playProgression(hqRound.key, hqRound.mode, hqRound.correct.degrees);
+$("hquizBackBtn").onclick = showHome;
 
 renderInstruments();
 showHome();
