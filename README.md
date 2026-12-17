@@ -1,0 +1,24 @@
+# earRocks 🎸
+
+Treine seu ouvido, nota por nota.
+
+App web de treino auditivo (ear training) pensado para celular: ouça a nota ou o intervalo e responda tocando no nome certo. Progresso salvo no aparelho, níveis que desbloqueiam conforme você acerta.
+
+## Níveis
+
+1. **Notas naturais** — uma oitava, com Dó de referência antes
+2. **Sem referência** — notas naturais, oitava variando
+3. **Com sustenidos** — as 12 notas, oitava variando
+4. **Intervalos simples** — 2ª, 3ª, 5ª e 8ª subindo
+5. **Intervalos completos** — todos, subindo e descendo
+
+Acerte 10 em um nível para desbloquear o próximo.
+
+## Como rodar
+
+É um arquivo único: abra o `index.html` em qualquer navegador, ou acesse pela página publicada no GitHub Pages. O som é gerado com a Web Audio API, sem arquivos de áudio.
+
+## Roteiro
+
+- [x] Treino local com progresso no aparelho
+- [ ] Conta opcional com OTP por e-mail e progresso sincronizado em banco de dados

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#12121a">
+<title>earRocks — treine seu ouvido</title>
+<style>
+  :root{
+    --bg:#12121a; --card:#1c1c28; --card2:#242433; --text:#f2f2f7; --muted:#a7a7b8;
+    --accent:#ff7847; --accent2:#ffb347; --ok:#3ddc84; --err:#ff5470; --line:#33334a;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--text); min-height:100dvh;
+    display:flex; flex-direction:column; align-items:center;
+    padding:20px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  header{text-align:center; margin:8px 0 4px}
+  h1{margin:0; font-size:2rem; letter-spacing:.5px}
+  h1 .rock{color:var(--accent)}
+  .tagline{color:var(--muted); margin:4px 0 18px; font-size:.95rem}
+  main{width:100%; max-width:520px}
+  .level{
+    display:flex; align-items:center; gap:14px; width:100%; text-align:left;
+    background:var(--card); color:var(--text); border:1px solid var(--line);
+    border-radius:16px; padding:16px; margin-bottom:12px; cursor:pointer; font:inherit;
+  }
+  .level:active{background:var(--card2)}
+  .level.locked{opacity:.45; cursor:not-allowed}
+  .level .num{
+    flex:0 0 44px; height:44px; border-radius:50%; display:grid; place-items:center;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#1a1005; font-weight:800; font-size:1.1rem;
+  }
+  .level.locked .num{background:var(--card2); color:var(--muted)}
+  .level h2{margin:0 0 2px; font-size:1.05rem}
+  .level p{margin:0; color:var(--muted); font-size:.88rem}
+  .level .prog{margin-left:auto; text-align:right; color:var(--muted); font-size:.85rem; white-space:nowrap}
+  .bar{height:6px; background:var(--card2); border-radius:99px; margin-top:8px; overflow:hidden}
+  .bar i{display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:99px; transition:width .4s}
+  .hidden{display:none!important}
+  .topbar{display:flex; align-items:center; gap:12px; margin-bottom:14px}
+  .back{
+    background:var(--card); color:var(--text); border:1px solid var(--line);
+    border-radius:12px; padding:10px 14px; font:inherit; cursor:pointer;
+  }
+  .topbar h2{margin:0; font-size:1.15rem}
+  .score{margin-left:auto; color:var(--muted); font-size:.92rem; text-align:right}
+  .score b{color:var(--text)}
+  .stage{
+    background:var(--card); border:1px solid var(--line); border-radius:20px;
+    padding:26px 18px; text-align:center; margin-bottom:16px;
+  }
+  .prompt{color:var(--muted); margin:0 0 16px; font-size:.98rem; min-height:1.4em}
+  .play{
+    width:104px; height:104px; border-radius:50%; border:none; cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#1a1005; font-size:2.4rem; display:grid; place-items:center; margin:0 auto;
+    box-shadow:0 10px 30px rgba(255,120,71,.35);
+  }
+  .play:active{transform:scale(.96)}
+  .feedback{min-height:1.6em; margin:16px 0 0; font-size:1.05rem; font-weight:600}
+  .feedback.ok{color:var(--ok)} .feedback.err{color:var(--err)}
+  .grid{display:grid; gap:10px}
+  .grid.c3{grid-template-columns:repeat(3,1fr)}
+  .grid.c4{grid-template-columns:repeat(4,1fr)}
+  .grid.c2{grid-template-columns:repeat(2,1fr)}
+  .answer{
+    background:var(--card); color:var(--text); border:1px solid var(--line);
+    border-radius:14px; padding:16px 6px; font:inherit; font-size:1.05rem; font-weight:600; cursor:pointer;
+  }
+  .answer:active{background:var(--card2)}
+  .answer.right{background:rgba(61,220,132,.18); border-color:var(--ok)}
+  .answer.wrong{background:rgba(255,84,112,.18); border-color:var(--err)}
+  .answer:disabled{opacity:.85; cursor:default}
+  .next{
+    width:100%; margin-top:16px; padding:16px; border:none; border-radius:14px; cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#1a1005; font:inherit; font-size:1.05rem; font-weight:800;
+  }
+  footer{color:var(--muted); font-size:.82rem; margin-top:22px; text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>ear<span class="rock">Rocks</span> 🎸</h1>
+  <p class="tagline">Treine seu ouvido, nota por nota.</p>
+</header>
+
+<main>
+  <section id="home"></section>
+
+  <section id="game" class="hidden">
+    <div class="topbar">
+      <button class="back" id="backBtn">← Níveis</button>
+      <h2 id="levelTitle"></h2>
+      <div class="score" id="score"></div>
+    </div>
+    <div class="stage">
+      <p class="prompt" id="prompt"></p>
+      <button class="play" id="playBtn" aria-label="Ouvir">▶</button>
+      <p class="feedback" id="feedback"></p>
+    </div>
+    <div class="grid" id="answers"></div>
+    <button class="next hidden" id="nextBtn">Próxima →</button>
+  </section>
+</main>
+
+<footer>Progresso salvo neste aparelho · earRocks</footer>
+
+<script>
+"use strict";
+
+/* ---------- dados musicais ---------- */
+const NAMES = ["Dó","Dó#","Ré","Ré#","Mi","Fá","Fá#","Sol","Sol#","Lá","Lá#","Si"];
+const NATURALS = [0,2,4,5,7,9,11]; // classes naturais
+const INTERVALS = {
+  1:"2ª menor", 2:"2ª maior", 3:"3ª menor", 4:"3ª maior", 5:"4ª justa",
+  6:"Trítono", 7:"5ª justa", 8:"6ª menor", 9:"6ª maior", 10:"7ª menor",
+  11:"7ª maior", 12:"8ª"
+};
+const GOAL = 10; // acertos para desbloquear o próximo nível
+
+const LEVELS = [
+  { id:1, title:"Notas naturais", desc:"Uma oitava, com Dó de referência antes",
+    type:"note", reference:true,  pool:() => NATURALS.map(c => 60 + c), options:NATURALS },
+  { id:2, title:"Sem referência", desc:"Notas naturais, oitava variando",
+    type:"note", reference:false, pool:() => [60,72].flatMap(o => NATURALS.map(c => o + c)), options:NATURALS },
+  { id:3, title:"Com sustenidos", desc:"As 12 notas, oitava variando",
+    type:"note", reference:false, pool:() => range(60, 83), options:range(0, 11) },
+  { id:4, title:"Intervalos simples", desc:"2ª, 3ª, 5ª e 8ª subindo",
+    type:"interval", steps:[2,4,7,12], directions:[1] },
+  { id:5, title:"Intervalos completos", desc:"Todos, subindo e descendo",
+    type:"interval", steps:range(1,12), directions:[1,-1] },
+];
+
+function range(a,b){ const r=[]; for(let i=a;i<=b;i++) r.push(i); return r; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+/* ---------- progresso ---------- */
+const KEY = "earrocks-progress-v1";
+let progress = load();
+function load(){
+  try{ return JSON.parse(localStorage.getItem(KEY)) || {unlocked:1, stats:{}}; }
+  catch(e){ return {unlocked:1, stats:{}}; }
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(progress)); }
+function stats(id){ return progress.stats[id] || (progress.stats[id] = {right:0, total:0}); }
+
+/* ---------- áudio ---------- */
+let ctx = null;
+function audio(){
+  if(!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if(ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+function playNote(midi, when = 0, dur = 1.4){
+  const ac = audio(), t = ac.currentTime + when;
+  const freq = 440 * Math.pow(2, (midi - 69) / 12);
+  const gain = ac.createGain();
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(0.5, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  gain.connect(ac.destination);
+  [[1,"triangle",1],[2,"sine",0.35],[3,"sine",0.12]].forEach(([mult,type,amp])=>{
+    const osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = type; osc.frequency.value = freq * mult; g.gain.value = amp;
+    osc.connect(g); g.connect(gain); osc.start(t); osc.stop(t + dur + 0.1);
+  });
+}
+
+/* ---------- telas ---------- */
+const $ = id => document.getElementById(id);
+let current = null;   // nível atual
+let round = null;     // rodada atual {play(), answer, label}
+let answered = false;
+
+function showHome(){
+  $("game").classList.add("hidden");
+  const home = $("home");
+  home.classList.remove("hidden");
+  home.innerHTML = "";
+  LEVELS.forEach(lv => {
+    const locked = lv.id > progress.unlocked;
+    const st = stats(lv.id);
+    const pct = Math.min(100, st.right / GOAL * 100);
+    const btn = document.createElement("button");
+    btn.className = "level" + (locked ? " locked" : "");
+    btn.innerHTML = `
+      <span class="num">${locked ? "🔒" : lv.id}</span>
+      <span>
+        <h2>${lv.title}</h2><p>${lv.desc}</p>
+        <span class="bar" style="display:block;width:160px"><i style="width:${pct}%"></i></span>
+      </span>
+      <span class="prog">${st.right}/${GOAL} acertos<br>${st.total ? Math.round(st.right/st.total*100)+"%" : "—"}</span>`;
+    if(!locked) btn.onclick = () => startLevel(lv);
+    home.appendChild(btn);
+  });
+}
+
+function startLevel(lv){
+  current = lv;
+  $("home").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  $("levelTitle").textContent = `Nível ${lv.id} · ${lv.title}`;
+  newRound();
+}
+
+function newRound(){
+  answered = false;
+  $("feedback").textContent = "";
+  $("feedback").className = "feedback";
+  $("nextBtn").classList.add("hidden");
+
+  if(current.type === "note"){
+    const midi = pick(current.pool());
+    round = {
+      answer: midi % 12,
+      label: NAMES[midi % 12],
+      play(){
+        if(current.reference){ playNote(60); playNote(midi, 0.9); }
+        else playNote(midi);
+      }
+    };
+    $("prompt").textContent = current.reference
+      ? "Você ouve o Dó de referência e depois uma nota. Qual é ela?"
+      : "Qual nota você ouviu?";
+    renderAnswers(current.options.map(c => ({value:c, label:NAMES[c]})));
+  } else {
+    const step = pick(current.steps);
+    const dir = pick(current.directions);
+    const base = dir > 0 ? 57 + Math.floor(Math.random()*12)   // Lá3..Sol#4
+                         : 69 + Math.floor(Math.random()*12);  // Lá4..Sol#5
+    round = {
+      answer: step,
+      label: INTERVALS[step],
+      play(){ playNote(base); playNote(base + dir*step, 0.85); }
+    };
+    $("prompt").textContent = "Qual intervalo você ouviu?";
+    renderAnswers(current.steps.map(s => ({value:s, label:INTERVALS[s]})));
+  }
+  updateScore();
+  round.play();
+}
+
+function renderAnswers(options){
+  const grid = $("answers");
+  grid.className = "grid " + (options.length <= 4 ? "c2" : options.length <= 9 ? "c3" : "c4");
+  grid.innerHTML = "";
+  options.forEach(opt => {
+    const b = document.createElement("button");
+    b.className = "answer";
+    b.textContent = opt.label;
+    b.onclick = () => answer(b, opt);
+    grid.appendChild(b);
+  });
+}
+
+function answer(btn, opt){
+  if(answered) return;
+  answered = true;
+  const st = stats(current.id);
+  st.total++;
+  const right = opt.value === round.answer;
+  if(right) st.right++;
+  save();
+
+  document.querySelectorAll(".answer").forEach(b => {
+    b.disabled = true;
+    if(b.textContent === round.label) b.classList.add("right");
+  });
+  if(!right) btn.classList.add("wrong");
+
+  const fb = $("feedback");
+  if(right){
+    fb.textContent = pick(["Isso! 🎸","Na mosca!","Ouvido afiado!","Perfeito!"]);
+    fb.classList.add("ok");
+  } else {
+    fb.textContent = `Era ${round.label}.`;
+    fb.classList.add("err");
+  }
+
+  if(st.right >= GOAL && progress.unlocked === current.id && current.id < LEVELS.length){
+    progress.unlocked = current.id + 1;
+    save();
+    fb.textContent += ` Nível ${current.id + 1} desbloqueado! 🔓`;
+  }
+  updateScore();
+  $("nextBtn").classList.remove("hidden");
+}
+
+function updateScore(){
+  const st = stats(current.id);
+  $("score").innerHTML = `<b>${st.right}</b>/${GOAL} acertos<br>${st.total} tentativas`;
+}
+
+$("playBtn").onclick = () => round && round.play();
+$("nextBtn").onclick = newRound;
+$("backBtn").onclick = showHome;
+
+showHome();
+</script>
+</body>
+</html>
