@@ -93,6 +93,8 @@
   }
   .answer:active{transform:scale(.96); background:var(--card2)}
   .answer .sub{display:block; font-size:.74rem; color:var(--muted); font-weight:600; margin-top:1px; letter-spacing:.3px}
+  .answer.ref{background:rgba(62,140,255,.22); border-color:#4da3ff; color:#d6e9ff; box-shadow:0 6px 18px rgba(62,140,255,.25)}
+  .answer.ref .sub{color:#9cc8ff}
   .instbar{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 16px; scrollbar-width:none}
   .instbar::-webkit-scrollbar{display:none}
   .chip{
@@ -375,7 +377,7 @@ function renderFree(){
   grid.innerHTML = "";
   NAMES.forEach((name, i) => {
     const b = document.createElement("button");
-    b.className = "answer note-btn" + (name.includes("#") ? " sharp" : "");
+    b.className = "answer note-btn" + (name.includes("#") ? " sharp" : "") + (i === 0 ? " ref" : "");
     b.innerHTML = `${LETTERS[i]}<span class="sub">${name}</span>`;
     b.onclick = () => {
       playNote(12 * (octave + 1) + i);
@@ -415,9 +417,9 @@ function newRound(){
       }
     };
     $("prompt").textContent = current.reference
-      ? "Você ouve o C (Dó) de referência e depois uma nota. Qual é ela?"
+      ? "Você ouve o C (Dó) de referência, o botão azul, e depois uma nota. Qual é ela?"
       : "Qual nota você ouviu?";
-    renderAnswers(current.options.map(c => ({value:c, label:LETTERS[c], sub:NAMES[c]})));
+    renderAnswers(current.options.map(c => ({value:c, label:LETTERS[c], sub:NAMES[c], ref:!!current.reference && c === 0})));
   } else {
     const step = pick(current.steps);
     const dir = pick(current.directions);
@@ -441,7 +443,7 @@ function renderAnswers(options){
   grid.innerHTML = "";
   options.forEach(opt => {
     const b = document.createElement("button");
-    b.className = "answer";
+    b.className = "answer" + (opt.ref ? " ref" : "");
     b.innerHTML = opt.label + (opt.sub ? `<span class="sub">${opt.sub}</span>` : "");
     b.onclick = () => answer(b, opt);
     grid.appendChild(b);
