@@ -3,65 +3,84 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#12121a">
+<meta name="theme-color" content="#0e0e16">
 <title>earRocks — treine seu ouvido</title>
 <style>
   :root{
-    --bg:#12121a; --card:#1c1c28; --card2:#242433; --text:#f2f2f7; --muted:#a7a7b8;
-    --accent:#ff7847; --accent2:#ffb347; --ok:#3ddc84; --err:#ff5470; --line:#33334a;
+    --bg:#0e0e16; --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.09);
+    --text:#f4f4f9; --muted:#a7a7bd; --accent:#ff7847; --accent2:#ffb347;
+    --ok:#3ddc84; --err:#ff5470; --line:rgba(255,255,255,.1);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   body{
     margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    background:var(--bg); color:var(--text); min-height:100dvh;
+    color:var(--text); min-height:100dvh;
     display:flex; flex-direction:column; align-items:center;
-    padding:20px 16px calc(20px + env(safe-area-inset-bottom));
+    padding:24px 16px calc(24px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(600px 400px at 85% -5%, rgba(255,120,71,.22), transparent 60%),
+      radial-gradient(700px 500px at -10% 30%, rgba(120,80,255,.16), transparent 60%),
+      radial-gradient(500px 400px at 50% 115%, rgba(255,179,71,.12), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
   }
-  header{text-align:center; margin:8px 0 4px}
-  h1{margin:0; font-size:2rem; letter-spacing:.5px}
-  h1 .rock{color:var(--accent)}
-  .tagline{color:var(--muted); margin:4px 0 18px; font-size:.95rem}
+  header{text-align:center; margin:6px 0 2px}
+  h1{
+    margin:0; font-size:2.5rem; letter-spacing:.5px; font-weight:900;
+    background:linear-gradient(92deg,#fff 30%,var(--accent2) 65%,var(--accent));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .tagline{color:var(--muted); margin:2px 0 22px; font-size:.98rem}
   main{width:100%; max-width:520px}
   .level{
     display:flex; align-items:center; gap:14px; width:100%; text-align:left;
     background:var(--card); color:var(--text); border:1px solid var(--line);
-    border-radius:16px; padding:16px; margin-bottom:12px; cursor:pointer; font:inherit;
+    border-radius:18px; padding:16px; margin-bottom:12px; cursor:pointer; font:inherit;
+    backdrop-filter:blur(8px); transition:transform .15s, background .15s;
   }
-  .level:active{background:var(--card2)}
-  .level.locked{opacity:.45; cursor:not-allowed}
+  .level:active{transform:scale(.985); background:var(--card2)}
+  .level.locked{opacity:.42; cursor:not-allowed}
   .level .num{
-    flex:0 0 44px; height:44px; border-radius:50%; display:grid; place-items:center;
+    flex:0 0 46px; height:46px; border-radius:14px; display:grid; place-items:center;
     background:linear-gradient(135deg,var(--accent),var(--accent2));
-    color:#1a1005; font-weight:800; font-size:1.1rem;
+    color:#1a1005; font-weight:900; font-size:1.15rem;
+    box-shadow:0 6px 18px rgba(255,120,71,.35);
   }
-  .level.locked .num{background:var(--card2); color:var(--muted)}
-  .level h2{margin:0 0 2px; font-size:1.05rem}
+  .level.free .num{background:linear-gradient(135deg,#7b5cff,#3ec6ff); color:#0b1026; box-shadow:0 6px 18px rgba(90,120,255,.35)}
+  .level.locked .num{background:var(--card2); color:var(--muted); box-shadow:none}
+  .level h2{margin:0 0 2px; font-size:1.06rem}
   .level p{margin:0; color:var(--muted); font-size:.88rem}
   .level .prog{margin-left:auto; text-align:right; color:var(--muted); font-size:.85rem; white-space:nowrap}
-  .bar{height:6px; background:var(--card2); border-radius:99px; margin-top:8px; overflow:hidden}
-  .bar i{display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:99px; transition:width .4s}
+  .bar{height:6px; background:rgba(255,255,255,.08); border-radius:99px; margin-top:9px; overflow:hidden}
+  .bar i{display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:99px; transition:width .5s}
   .hidden{display:none!important}
   .topbar{display:flex; align-items:center; gap:12px; margin-bottom:14px}
   .back{
     background:var(--card); color:var(--text); border:1px solid var(--line);
     border-radius:12px; padding:10px 14px; font:inherit; cursor:pointer;
   }
-  .topbar h2{margin:0; font-size:1.15rem}
+  .topbar h2{margin:0; font-size:1.12rem}
   .score{margin-left:auto; color:var(--muted); font-size:.92rem; text-align:right}
   .score b{color:var(--text)}
   .stage{
-    background:var(--card); border:1px solid var(--line); border-radius:20px;
-    padding:26px 18px; text-align:center; margin-bottom:16px;
+    background:var(--card); border:1px solid var(--line); border-radius:24px;
+    padding:28px 18px 22px; text-align:center; margin-bottom:16px; backdrop-filter:blur(8px);
   }
-  .prompt{color:var(--muted); margin:0 0 16px; font-size:.98rem; min-height:1.4em}
+  .prompt{color:var(--muted); margin:0 0 18px; font-size:.98rem; min-height:1.4em}
   .play{
-    width:104px; height:104px; border-radius:50%; border:none; cursor:pointer;
+    width:110px; height:110px; border-radius:50%; border:none; cursor:pointer;
     background:linear-gradient(135deg,var(--accent),var(--accent2));
-    color:#1a1005; font-size:2.4rem; display:grid; place-items:center; margin:0 auto;
-    box-shadow:0 10px 30px rgba(255,120,71,.35);
+    color:#1a1005; font-size:2.5rem; display:grid; place-items:center; margin:0 auto;
+    box-shadow:0 12px 34px rgba(255,120,71,.4); position:relative;
+    transition:transform .12s;
   }
-  .play:active{transform:scale(.96)}
-  .feedback{min-height:1.6em; margin:16px 0 0; font-size:1.05rem; font-weight:600}
+  .play:active{transform:scale(.95)}
+  .play::after{
+    content:""; position:absolute; inset:-8px; border-radius:50%;
+    border:2px solid rgba(255,150,80,.45); animation:pulse 2.2s ease-out infinite;
+  }
+  @keyframes pulse{0%{transform:scale(.92);opacity:.9}70%{transform:scale(1.18);opacity:0}100%{opacity:0}}
+  .feedback{min-height:1.6em; margin:18px 0 0; font-size:1.06rem; font-weight:700}
   .feedback.ok{color:var(--ok)} .feedback.err{color:var(--err)}
   .grid{display:grid; gap:10px}
   .grid.c3{grid-template-columns:repeat(3,1fr)}
@@ -69,23 +88,33 @@
   .grid.c2{grid-template-columns:repeat(2,1fr)}
   .answer{
     background:var(--card); color:var(--text); border:1px solid var(--line);
-    border-radius:14px; padding:16px 6px; font:inherit; font-size:1.05rem; font-weight:600; cursor:pointer;
+    border-radius:16px; padding:17px 6px; font:inherit; font-size:1.06rem; font-weight:700; cursor:pointer;
+    backdrop-filter:blur(8px); transition:transform .12s, background .15s, border-color .15s;
   }
-  .answer:active{background:var(--card2)}
-  .answer.right{background:rgba(61,220,132,.18); border-color:var(--ok)}
-  .answer.wrong{background:rgba(255,84,112,.18); border-color:var(--err)}
-  .answer:disabled{opacity:.85; cursor:default}
-  .next{
-    width:100%; margin-top:16px; padding:16px; border:none; border-radius:14px; cursor:pointer;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-    color:#1a1005; font:inherit; font-size:1.05rem; font-weight:800;
+  .answer:active{transform:scale(.96); background:var(--card2)}
+  .answer.right{background:rgba(61,220,132,.2); border-color:var(--ok); animation:pop .35s}
+  .answer.wrong{background:rgba(255,84,112,.16); border-color:var(--err); opacity:.55; animation:shake .35s}
+  .answer:disabled{cursor:default}
+  @keyframes pop{40%{transform:scale(1.08)}}
+  @keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}90%{transform:translateX(2px)}}
+  .octave{display:flex; align-items:center; justify-content:center; gap:14px; margin:4px 0 16px; color:var(--muted)}
+  .octave button{
+    width:42px; height:42px; border-radius:50%; border:1px solid var(--line);
+    background:var(--card); color:var(--text); font-size:1.25rem; cursor:pointer;
   }
-  footer{color:var(--muted); font-size:.82rem; margin-top:22px; text-align:center}
+  .octave b{color:var(--text); min-width:74px; text-align:center}
+  .note-btn{padding:22px 6px; font-size:1.12rem}
+  .note-btn.sharp{color:var(--muted)}
+  .note-btn.playing{
+    background:linear-gradient(135deg,rgba(123,92,255,.5),rgba(62,198,255,.5));
+    border-color:#7b9cff; transform:scale(1.05);
+  }
+  footer{color:var(--muted); font-size:.82rem; margin-top:24px; text-align:center}
 </style>
 </head>
 <body>
 <header>
-  <h1>ear<span class="rock">Rocks</span> 🎸</h1>
+  <h1>earRocks 🎸</h1>
   <p class="tagline">Treine seu ouvido, nota por nota.</p>
 </header>
 
@@ -104,7 +133,19 @@
       <p class="feedback" id="feedback"></p>
     </div>
     <div class="grid" id="answers"></div>
-    <button class="next hidden" id="nextBtn">Próxima →</button>
+  </section>
+
+  <section id="free" class="hidden">
+    <div class="topbar">
+      <button class="back" id="freeBackBtn">← Níveis</button>
+      <h2>Nível 0 · Treinador livre</h2>
+    </div>
+    <div class="octave">
+      <button id="octDown" aria-label="Oitava abaixo">−</button>
+      <b id="octLabel">Oitava 4</b>
+      <button id="octUp" aria-label="Oitava acima">+</button>
+    </div>
+    <div class="grid c3" id="freeGrid"></div>
   </section>
 </main>
 
@@ -115,13 +156,13 @@
 
 /* ---------- dados musicais ---------- */
 const NAMES = ["Dó","Dó#","Ré","Ré#","Mi","Fá","Fá#","Sol","Sol#","Lá","Lá#","Si"];
-const NATURALS = [0,2,4,5,7,9,11]; // classes naturais
+const NATURALS = [0,2,4,5,7,9,11];
 const INTERVALS = {
   1:"2ª menor", 2:"2ª maior", 3:"3ª menor", 4:"3ª maior", 5:"4ª justa",
   6:"Trítono", 7:"5ª justa", 8:"6ª menor", 9:"6ª maior", 10:"7ª menor",
   11:"7ª maior", 12:"8ª"
 };
-const GOAL = 10; // acertos para desbloquear o próximo nível
+const GOAL = 10; // acertos de primeira para desbloquear o próximo nível
 
 const LEVELS = [
   { id:1, title:"Notas naturais", desc:"Uma oitava, com Dó de referência antes",
@@ -173,15 +214,26 @@ function playNote(midi, when = 0, dur = 1.4){
 
 /* ---------- telas ---------- */
 const $ = id => document.getElementById(id);
-let current = null;   // nível atual
-let round = null;     // rodada atual {play(), answer, label}
-let answered = false;
+let current = null, round = null, attempts = 0, streak = 0, advancing = false;
+
+function show(id){
+  ["home","game","free"].forEach(s => $(s).classList.toggle("hidden", s !== id));
+}
 
 function showHome(){
-  $("game").classList.add("hidden");
+  show("home");
   const home = $("home");
-  home.classList.remove("hidden");
   home.innerHTML = "";
+
+  const free = document.createElement("button");
+  free.className = "level free";
+  free.innerHTML = `
+    <span class="num">0</span>
+    <span><h2>Treinador livre</h2><p>Sem quiz: toque numa nota e ouça</p></span>
+    <span class="prog">livre 🎧</span>`;
+  free.onclick = showFree;
+  home.appendChild(free);
+
   LEVELS.forEach(lv => {
     const locked = lv.id > progress.unlocked;
     const st = stats(lv.id);
@@ -200,19 +252,46 @@ function showHome(){
   });
 }
 
+/* ---------- nível 0: treinador livre ---------- */
+let octave = 4;
+function showFree(){
+  show("free");
+  renderFree();
+}
+function renderFree(){
+  $("octLabel").textContent = "Oitava " + octave;
+  const grid = $("freeGrid");
+  grid.innerHTML = "";
+  NAMES.forEach((name, i) => {
+    const b = document.createElement("button");
+    b.className = "answer note-btn" + (name.includes("#") ? " sharp" : "");
+    b.textContent = name;
+    b.onclick = () => {
+      playNote(12 * (octave + 1) + i);
+      b.classList.add("playing");
+      setTimeout(() => b.classList.remove("playing"), 450);
+    };
+    grid.appendChild(b);
+  });
+}
+$("octDown").onclick = () => { if(octave > 2){ octave--; renderFree(); } };
+$("octUp").onclick   = () => { if(octave < 6){ octave++; renderFree(); } };
+$("freeBackBtn").onclick = showHome;
+
+/* ---------- quiz ---------- */
 function startLevel(lv){
   current = lv;
-  $("home").classList.add("hidden");
-  $("game").classList.remove("hidden");
+  streak = 0;
+  show("game");
   $("levelTitle").textContent = `Nível ${lv.id} · ${lv.title}`;
   newRound();
 }
 
 function newRound(){
-  answered = false;
+  attempts = 0;
+  advancing = false;
   $("feedback").textContent = "";
   $("feedback").className = "feedback";
-  $("nextBtn").classList.add("hidden");
 
   if(current.type === "note"){
     const midi = pick(current.pool());
@@ -231,8 +310,8 @@ function newRound(){
   } else {
     const step = pick(current.steps);
     const dir = pick(current.directions);
-    const base = dir > 0 ? 57 + Math.floor(Math.random()*12)   // Lá3..Sol#4
-                         : 69 + Math.floor(Math.random()*12);  // Lá4..Sol#5
+    const base = dir > 0 ? 57 + Math.floor(Math.random()*12)
+                         : 69 + Math.floor(Math.random()*12);
     round = {
       answer: step,
       label: INTERVALS[step],
@@ -259,36 +338,38 @@ function renderAnswers(options){
 }
 
 function answer(btn, opt){
-  if(answered) return;
-  answered = true;
+  if(advancing || btn.disabled) return;
   const st = stats(current.id);
   st.total++;
-  const right = opt.value === round.answer;
-  if(right) st.right++;
-  save();
-
-  document.querySelectorAll(".answer").forEach(b => {
-    b.disabled = true;
-    if(b.textContent === round.label) b.classList.add("right");
-  });
-  if(!right) btn.classList.add("wrong");
-
+  attempts++;
   const fb = $("feedback");
-  if(right){
-    fb.textContent = pick(["Isso! 🎸","Na mosca!","Ouvido afiado!","Perfeito!"]);
-    fb.classList.add("ok");
-  } else {
-    fb.textContent = `Era ${round.label}.`;
-    fb.classList.add("err");
-  }
 
-  if(st.right >= GOAL && progress.unlocked === current.id && current.id < LEVELS.length){
-    progress.unlocked = current.id + 1;
+  if(opt.value === round.answer){
+    advancing = true;
+    btn.classList.add("right");
+    document.querySelectorAll(".answer").forEach(b => b.disabled = true);
+    if(attempts === 1){ st.right++; streak++; } else { streak = 0; }
     save();
-    fb.textContent += ` Nível ${current.id + 1} desbloqueado! 🔓`;
+    fb.textContent = attempts === 1
+      ? pick(["Isso! 🎸","Na mosca!","Ouvido afiado!","Perfeito!"]) + (streak >= 3 ? ` 🔥 ${streak} seguidas` : "")
+      : `Isso, era ${round.label}!`;
+    fb.className = "feedback ok";
+    if(st.right >= GOAL && progress.unlocked === current.id && current.id < LEVELS.length){
+      progress.unlocked = current.id + 1;
+      save();
+      fb.textContent += ` Nível ${current.id + 1} desbloqueado! 🔓`;
+    }
+    updateScore();
+    setTimeout(newRound, 1100);
+  } else {
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    streak = 0;
+    save();
+    fb.textContent = pick(["Não é essa… tenta de novo 🎧","Quase! Ouve mais uma vez","Hmm, outra tentativa"]);
+    fb.className = "feedback err";
+    updateScore();
   }
-  updateScore();
-  $("nextBtn").classList.remove("hidden");
 }
 
 function updateScore(){
@@ -297,7 +378,6 @@ function updateScore(){
 }
 
 $("playBtn").onclick = () => round && round.play();
-$("nextBtn").onclick = newRound;
 $("backBtn").onclick = showHome;
 
 showHome();

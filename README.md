@@ -6,13 +6,14 @@ App web de treino auditivo (ear training) pensado para celular: ouça a nota ou 
 
 ## Níveis
 
+0. **Treinador livre** — sem quiz: toque numa nota e ouça, com escolha de oitava
 1. **Notas naturais** — uma oitava, com Dó de referência antes
 2. **Sem referência** — notas naturais, oitava variando
 3. **Com sustenidos** — as 12 notas, oitava variando
 4. **Intervalos simples** — 2ª, 3ª, 5ª e 8ª subindo
 5. **Intervalos completos** — todos, subindo e descendo
 
-Acerte 10 em um nível para desbloquear o próximo.
+Acertou, avança sozinho; errou, tenta de novo até acertar. Acerte 10 de primeira em um nível para desbloquear o próximo.
 
 ## Como rodar
 
